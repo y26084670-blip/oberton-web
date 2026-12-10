@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172124">
+  <title>Обертон · Редактор сценариев</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><strong>Обертон</strong><span class="division">Студия сценариев</span></div>
+    <button id="audioSettings" class="device"><i id="led"></i><span id="audioStatus">Включить звук</span><span aria-hidden="true">⌄</span></button>
+  </header>
+  <main>
+    <div class="workspace-head">
+      <div><p id="scenarioSource" class="eyebrow">Audio Testing</p><h1 id="scenarioName">Проверка аудиоканалов</h1></div>
+      <div class="tools"><button id="newScenario">Новый</button><button id="openScenario">Открыть сценарий</button><button id="saveScenario">Сохранить</button></div>
+    </div>
+    <div class="workspace">
+      <aside class="card library">
+        <div class="box-title"><h2>Звуковые события</h2><span id="eventCount" class="counter">0</span></div>
+        <label class="field">Проект<select id="project"></select></label>
+        <button id="loadBanks" class="full">Открыть банки…</button>
+        <div id="bankStatus" class="bank-status"></div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="eventSearch" type="search" placeholder="Поиск события" aria-label="Поиск события"></label>
+        <div id="events" class="events" aria-label="Каталог событий"></div>
+        <div class="aside-foot"><button id="addRow" class="full">+ Добавить в сценарий</button></div>
+      </aside>
+      <section class="center">
+        <div class="card transport">
+          <div class="play-buttons"><button id="play" class="primary"><span aria-hidden="true">▶</span> Пуск</button><button id="stop" aria-label="Стоп" title="Стоп"><span class="square"></span></button></div>
+          <div class="clock"><output id="time">00:00.00</output><span> / <span id="duration">00:00</span></span></div>
+          <label class="level">Громкость<input id="volume" type="range" min="0" max="100" value="35"><output id="volumeLabel">35%</output></label>
+        </div>
+        <div class="card timeline">
+          <div class="box-title"><h2>Таймлайн</h2><div class="legend"><span><i class="teal"></i>Директива</span><span><i class="gold"></i>RPM</span></div></div>
+          <div class="chart"><canvas id="timeline" aria-label="Временная диаграмма команд"></canvas></div>
+          <div class="chart-foot"><span id="playStatus" role="status">Готов к просмотру</span><label><input id="repeat" type="checkbox"> Повтор</label></div>
+        </div>
+        <div id="profileBox" class="profile" hidden>
+          <label>Каталог исходного сценария<select id="profile"></select></label><span id="bindingStatus"></span>
+        </div>
+        <div class="card commands">
+          <div class="box-title"><h2>Команды <span class="counter" id="rowCount">0</span></h2><label class="inline">RPM между узлами <select id="interpolation"><option value="linear">Линейно</option><option value="step">Ступенчато</option></select></label></div>
+          <div class="table-wrap"><table><thead><tr><th>№</th><th>Время</th><th>Δ, с</th><th>Событие</th><th>Действие</th><th>Значение</th></tr></thead><tbody id="rows"></tbody></table></div>
+          <div class="row-tools"><button id="editRow">Изменить строку</button><button id="upRow" title="Переместить выше" aria-label="Переместить выше">↑</button><button id="downRow" title="Переместить ниже" aria-label="Переместить ниже">↓</button><button id="removeRow">Удалить</button></div>
+        </div>
+        <details id="traceBox" class="card traces" hidden><summary id="traceTitle">Траектории</summary><div id="traceList"></div></details>
+      </section>
+    </div>
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+    <noscript>Для работы студии включите JavaScript.</noscript>
+  </main>
+  <dialog id="audioDialog"><form method="dialog" class="dialog-body">
+    <div class="box-title"><h2>Аудиодвижок</h2><button class="close" value="close" aria-label="Закрыть">×</button></div>
+    <p>FMOD Engine for HTML5 2.04.01 входит в комплект. После включения звук воспроизводится в этом браузере.</p>
+    <label class="field">Банки проекта <button type="button" id="dialogBanks">Выбрать файлы .bank…</button></label>
+    <div id="audioInfo" class="notice" role="status"></div>
+    <div class="dialog-actions"><button type="button" id="turnOff">Режим без звука</button><button type="button" id="connect" class="primary">Включить FMOD</button></div>
+    <small class="hint">Powered by FMOD Studio · Firelight Technologies Pty Ltd</small>
+  </form></dialog>
+  <dialog id="editDialog"><form id="editForm" class="dialog-body">
+    <div class="box-title"><h2 id="editTitle">Команда</h2><button class="close" type="button" id="cancelEdit" aria-label="Закрыть">×</button></div>
+    <label class="field">Событие<select id="editTarget" required></select></label>
+    <div class="fields"><label class="field">Интервал от предыдущей, с<input type="number" step="any" min="0" id="editDelay" required></label><label class="field">Значение<input type="number" step="any" id="editValue" required></label></div>
+    <div id="editHint" class="notice"></div>
+    <label class="check"><input type="checkbox" id="editMark"> Отметить строку</label>
+    <div class="dialog-actions"><button class="primary" type="submit">Применить</button></div>
+  </form></dialog>
+  <dialog id="saveDialog"><form method="dialog" class="dialog-body">
+    <div class="box-title"><h2>Сохранение сценария</h2><button class="close" value="close" aria-label="Закрыть">×</button></div>
+    <label class="field">Название<input id="saveName" type="text"></label>
+    <p class="hint">JSON сохраняет выбранные привязки и дробные секунды. SCENA использует номера текущего каталога и целые секунды LabVIEW.</p>
+    <div class="dialog-actions"><button type="button" id="saveBinary">Скачать SCENA</button><button type="button" id="saveJson" class="primary">Скачать JSON</button></div>
+  </form></dialog>
+  <input hidden type="file" id="scenaFile" accept=".scena,.json">
+  <input hidden type="file" id="bankFiles" multiple accept=".bank">
+  <template id="localInstructions">
+    <section class="card launch">
+      <h1>Локальный запуск</h1>
+      <p>Откройте PowerShell в распакованной папке <code>oberton-web</code> и вставьте блок целиком. Потребуется Python 3. Откроется вкладка со студией. Для остановки сервера нажмите Ctrl+C в PowerShell.</p>
+      <pre><code id="launchCommand">@'
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import webbrowser
+
+class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+        super().end_headers()
+
+with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+    url = f"http://127.0.0.1:{server.server_port}/"
+    print(url, flush=True)
+    webbrowser.open_new_tab(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+'@ | py -</code></pre>
+      <button type="button" class="primary" id="copyLaunch">Скопировать команду</button>
+    </section>
+  </template>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('audioSettings').hidden = true;
+      document.querySelector('main').replaceChildren(document.getElementById('localInstructions').content.cloneNode(true));
+      const copy = document.getElementById('copyLaunch');
+      copy.onclick = async () => {
+        const code = document.getElementById('launchCommand');
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          copy.textContent = 'Скопировано';
+        } catch {
+          const selection = window.getSelection();
+          selection.selectAllChildren(code);
+          copy.textContent = 'Нажмите Ctrl+C';
+        }
+      };
+    }
+  </script>
+  <script type="module">
+    if (location.protocol !== 'file:') {
+      import('./app.js').catch(error => {
+        document.getElementById('message').textContent = 'Ошибка загрузки студии. ' + error.message;
+      });
+    }
+  </script>
+</body>
+</html>
