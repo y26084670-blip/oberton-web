@@ -7,6 +7,13 @@
   <title>Обертон · Редактор сценариев</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    if (location.protocol !== 'file:' && window.isSecureContext && !window.crossOriginIsolated) {
+      const script = document.createElement('script');
+      script.src = './coi-serviceworker.js';
+      document.head.appendChild(script);
+    }
+  </script>
 </head>
 <body>
   <header class="top">
@@ -55,7 +62,7 @@
   </main>
   <dialog id="audioDialog"><form method="dialog" class="dialog-body">
     <div class="box-title"><h2>Аудиодвижок</h2><button class="close" value="close" aria-label="Закрыть">×</button></div>
-    <p>FMOD Engine for HTML5 2.04.01 входит в комплект. После включения звук воспроизводится в этом браузере.</p>
+    <p>Браузер загружает FMOD Engine for HTML5 2.04.01 вместе с приложением. Чтобы проверить звук, выберите Audio Testing и нажмите «Пуск».</p>
     <label class="field">Банки проекта <button type="button" id="dialogBanks">Выбрать файлы .bank…</button></label>
     <div id="audioInfo" class="notice" role="status"></div>
     <div class="dialog-actions"><button type="button" id="turnOff">Режим без звука</button><button type="button" id="connect" class="primary">Включить FMOD</button></div>
@@ -79,7 +86,9 @@
   <input hidden type="file" id="bankFiles" multiple accept=".bank">
   <template id="localInstructions">
     <section class="card launch">
-      <h1>Локальный запуск</h1>
+      <h1>Запуск студии</h1>
+      <p><a href="https://y26084670-blip.github.io/oberton-web/">Открыть веб-версию «Обертон»</a>. Для работы достаточно браузера.</p>
+      <h2>Локальный запуск</h2>
       <p>Откройте PowerShell в распакованной папке <code>oberton-web</code> и вставьте блок целиком. Потребуется Python 3. Откроется вкладка со студией. Для остановки сервера нажмите Ctrl+C в PowerShell.</p>
       <pre><code id="launchCommand">@'
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
